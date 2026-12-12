@@ -5,7 +5,8 @@ use thiserror::Error;
 #[derive(Debug, Clone, Error, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum IntegrationError {
-    #[error("Things 3가 설치되어 있지 않습니다.")]
+    #[cfg_attr(not(windows), error("Things 3가 설치되어 있지 않습니다."))]
+    #[cfg_attr(windows, error("Things 3가 실행되는 Mac의 SSH 별칭을 THINGS_MAC_SSH_HOST에 설정하세요."))]
     ThingsNotInstalled,
     #[error("Things 자동화 권한이 필요합니다.")]
     AutomationDenied,

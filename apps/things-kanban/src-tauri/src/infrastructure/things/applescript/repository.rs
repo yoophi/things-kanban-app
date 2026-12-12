@@ -1,5 +1,6 @@
 use async_trait::async_trait;
 use chrono::{Duration, Utc};
+#[cfg(not(windows))]
 use tokio::process::Command;
 
 use crate::domain::{
@@ -310,15 +311,25 @@ end tell"#,
     }
 
     async fn show_item(&self, id: &ThingsId, _kind: ItemKind) -> Result<(), IntegrationError> {
-        let status = Command::new("open")
-            .arg(things_show_url(id))
-            .status()
-            .await
-            .map_err(|_| IntegrationError::ThingsUnavailable)?;
-        if status.success() {
-            Ok(())
-        } else {
-            Err(IntegrationError::ThingsUnavailable)
+        #[cfg(windows)]
+        return run(
+            &format!("open location \"{}\"", apple_string(&things_show_url(id))),
+            false,
+        )
+        .await
+        .map(|_| ());
+        #[cfg(not(windows))]
+        {
+            let status = Command::new("open")
+                .arg(things_show_url(id))
+                .status()
+                .await
+                .map_err(|_| IntegrationError::ThingsUnavailable)?;
+            if status.success() {
+                Ok(())
+            } else {
+                Err(IntegrationError::ThingsUnavailable)
+            }
         }
     }
 }
